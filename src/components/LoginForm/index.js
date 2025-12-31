@@ -12,6 +12,48 @@ import logo from '../../assets/logo.svg';
 
 export default function LoginForm() {
   const [showAlert, setShowAlert] = useState(false);
+  const [emailError, setEmailError] = useState(false);
+  const [passwordError, setPasswordError] = useState(false);
+  const [passwordErrorMessage, setPasswordErrorMessage] = useState("");
+
+  const velidateEmail = (email) => {
+    var validator = require("email-validator");
+
+    if(!validator.validate(email)) {
+      setEmailError(true);
+    }
+    else {
+      setEmailError(false);
+    }
+  }
+
+  const velidatePassword = (password) => {
+    if(password.length < 8) {
+      setPasswordError(true);
+      setPasswordErrorMessage("Password must be at least 8 characters long");
+    }
+    else if(!/[a-z]/.test(password)) {
+      setPasswordError(true);
+      setPasswordErrorMessage("Password must contain at least one lowercase letter");
+    }
+    else if(!/[A-Z]/.test(password)) {
+      setPasswordError(true);
+      setPasswordErrorMessage("Password must contain at least one uppercase letter");
+    }
+    else if(!/[0-9]/.test(password)) {
+      setPasswordError(true);
+      setPasswordErrorMessage("Password must contain at least one number");
+    }
+    else if(!/[!@#$%^&*]/.test(password)) {
+      setPasswordError(true);
+      setPasswordErrorMessage("Password must contain at least one special character (!@#$%^&*)");
+    }
+    else {
+      setPasswordError(false);
+      setPasswordErrorMessage("");
+    }
+  }
+
   const validateForm = (event) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget);
@@ -19,7 +61,12 @@ export default function LoginForm() {
     const password = data.get('password');
 
     // Add validation code here
+    velidateEmail(email)
+    velidatePassword(password)
 
+    if (!emailError && !passwordError) {
+      setShowAlert("Login successful!");
+    }
   }
 
   const handleSubmit = (event) => {
@@ -29,8 +76,7 @@ export default function LoginForm() {
       email: data.get('email'),
       password: data.get('password'),
     });
-    validateForm(event);
-    setShowAlert("Login Successful");
+    validateForm(event)
   };
 
   return (
@@ -79,6 +125,7 @@ export default function LoginForm() {
           </Typography>
           <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mt: 1 }}>
             <TextField
+              error={emailError}
               margin="normal"
               required
               fullWidth
@@ -89,6 +136,8 @@ export default function LoginForm() {
               autoFocus
             />
             <TextField
+              error={passwordError}
+              helperText={passwordErrorMessage}
               margin="normal"
               required
               fullWidth
